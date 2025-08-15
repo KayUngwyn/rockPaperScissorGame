@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Rock Paper Scissors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #0f3460;
+            --highlight: #e94560;
+            --gold: #FFD700;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 800px;
+            max-width: 90%;
+        }
+        
+        .choice {
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        
+        .choice::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(var(--gold), transparent 30%, transparent 70%, var(--gold));
+            animation: rotateBorder 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .choice:hover::before {
+            opacity: 1;
+        }
+        
+        .choice:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(255, 215, 0, 0.3);
+        }
+        
+        .choice.active {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        .choice i {
+            font-size: 50px;
+        }
+        
+        .result-display {
+            height: 200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .player-options, .computer-options {
+            width: 180px;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .vs {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--highlight);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+        
+        .outcome {
+            position: absolute;
+            bottom: -20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 1.5rem;
+            color: var(--gold);
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        
+        .score-card {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            text-align: center;
+            width: 45%;
+        }
+        
+        .score {
+            font-size: 2rem;
+            color: var(--gold);
+            margin-top: 0.5rem;
+        }
+        
+        .trophy {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: var(--gold);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .trophy:hover {
+            transform: rotate(15deg);
+        }
+        
+        .btn-reset {
+            background: var(--highlight);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(233, 69, 96, 0.5);
+        }
+        
+        @keyframes rotateBorder {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="game-container animate__animated animate__fadeIn">
+        <h1 class="text-4xl font-bold text-center mb-2">LUXURY</h1>
+        <h2 class="text-2xl text-center mb-8 text-gray-300">ROCK • PAPER • SCISSORS</h2>
+        
+        <div class="flex justify-center space-x-8">
+            <div class="choice" data-choice="rock">
+                <i class="fas fa-gem"></i>
+            </div>
+            <div class="choice" data-choice="paper">
+                <i class="fas fa-scroll"></i>
+            </div>
+            <div class="choice" data-choice="scissors">
+                <i class="fas fa-cut"></i>
+            </div>
+        </div>
+        
+        <div class="result-display">
+            <div class="player-options">
+                <i id="player-choice" class="fas fa-question text-gray-400 text-7xl"></i>
+            </div>
+            <div class="vs">VS</div>
+            <div class="computer-options">
+                <i id="computer-choice" class="fas fa-question text-gray-400 text-7xl"></i>
+            </div>
+            <div class="outcome" id="outcome">Choose your weapon</div>
+        </div>
+        
+        <div class="score-display">
+            <div class="score-card">
+                <div>YOU</div>
+                <div class="score" id="player-score">0</div>
+            </div>
+            <div class="score-card">
+                <div>COMPUTER</div>
+                <div class="score" id="computer-score">0</div>
+            </div>
+        </div>
+        
+        <button class="btn-reset" id="reset">RESET GAME</button>
+    </div>
+    
+    <div class="trophy" id="trophy" title="Your trophy case">
+        <i class="fas fa-trophy"></i>
+    </div>
+    
+    <script>
+        const choices = document.querySelectorAll('.choice');
+        const playerChoiceDisplay = document.getElementById('player-choice');
+        const computerChoiceDisplay = document.getElementById('computer-choice');
+        const outcomeDisplay = document.getElementById('outcome');
+        const playerScoreDisplay = document.getElementById('player-score');
+        const computerScoreDisplay = document.getElementById('computer-score');
+        const resetBtn = document.getElementById('reset');
+        const trophy = document.getElementById('trophy');
+        
+        let playerScore = 0;
+        let computerScore = 0;
+        let gamesPlayed = 0;
+        
+        // Choice icons mapping
+        const choiceIcons = {
+            rock: 'fa-gem',
+            paper: 'fa-scroll',
+            scissors: 'fa-cut'
+        };
+        
+        // Choice colors
+        const choiceColors = {
+            rock: '#e94560',
+            paper: '#41b883',
+            scissors: '#00bfff'
+        };
+        
+        // Event listeners
+        choices.forEach(choice => {
+            choice.addEventListener('click', () => {
+                // Remove active class from all choices
+                choices.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked choice
+                choice.classList.add('active');
+                
+                // Get player choice
+                const playerChoice = choice.dataset.choice;
+                
+                // Play the round
+                playRound(playerChoice);
+            });
+        });
+        
+        resetBtn.addEventListener('click', resetGame);
+        trophy.addEventListener('click', showTrophyCase);
+        
+        // Play a round
+        function playRound(playerChoice) {
+            // Computer makes random choice
+            const computerChoice = getComputerChoice();
+            
+            // Animate choices
+            animateChoices(playerChoice, computerChoice);
+            
+            // After animation, determine winner
+            setTimeout(() => {
+                const result = determineWinner(playerChoice, computerChoice);
+                
+                // Update scores and display outcome
+                updateScore(result);
+                displayOutcome(result, playerChoice, computerChoice);
+                
+                // Check for game winner
+                if (playerScore === 5 || computerScore === 5) {
+                    announceWinner();
+                }
+            }, 1000);
+        }
+        
+        // Get computer's random choice
+        function getComputerChoice() {
+            const choices = ['rock', 'paper', 'scissors'];
+            const randomIndex = Math.floor(Math.random() * 3);
+            return choices[randomIndex];
+        }
+        
+        // Animate the choices
+        function animateChoices(playerChoice, computerChoice) {
+            // Reset displays
+            playerChoiceDisplay.className = 'fas fa-question text-gray-400 text-7xl';
+            computerChoiceDisplay.className = 'fas fa-question text-gray-400 text-7xl';
+            outcomeDisplay.textContent = '';
+            
+            // After delay, show choices with animation
+            setTimeout(() => {
+                playerChoiceDisplay.className = `fas ${choiceIcons[playerChoice]} text-7xl animate__animated animate__flipInY`;
+                computerChoiceDisplay.className = `fas ${choiceIcons[computerChoice]} text-7xl animate__animated animate__flipInY`;
+                
+                // Color the icons
+                playerChoiceDisplay.style.color = choiceColors[playerChoice];
+                computerChoiceDisplay.style.color = choiceColors[computerChoice];
+            }, 500);
+        }
+        
+        // Determine the winner
+        function determineWinner(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) {
+                return 'draw';
+            }
+            
+            if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                return 'player';
+            }
+            
+            return 'computer';
+        }
+        
+        // Update the score
+        function updateScore(result) {
+            if (result === 'player') {
+                playerScore++;
+                playerScoreDisplay.textContent = playerScore;
+            } else if (result === 'computer') {
+                computerScore++;
+                computerScoreDisplay.textContent = computerScore;
+            }
+        }
+        
+        // Display the outcome
+        function displayOutcome(result, playerChoice, computerChoice) {
+            let message = '';
+            
+            if (result === 'draw') {
+                message = 'It\'s a draw!';
+                outcomeDisplay.style.color = 'white';
+            } else if (result === 'player') {
+                message = `Your ${playerChoice} beats ${computerChoice}!`;
+                outcomeDisplay.style.color = '#41b883';
+            } else {
+                message = `Computer's ${computerChoice} beats ${playerChoice}!`;
+                outcomeDisplay.style.color = '#e94560';
+            }
+            
+            outcomeDisplay.textContent = message;
+            outcomeDisplay.classList.add('animate__animated', 'animate__fadeIn');
+            
+            // Remove animation class after it completes
+            setTimeout(() => {
+                outcomeDisplay.classList.remove('animate__animated', 'animate__fadeIn');
+            }, 1000);
+        }
+        
+        // Announce the winner when someone reaches 5 points
+        function announceWinner() {
+            let message = '';
+            
+            if (playerScore === 5) {
+                message = 'CONGRATULATIONS! YOU WON THE GAME!';
+                outcomeDisplay.style.color = 'var(--gold)';
+                trophy.classList.add('pulse');
+                
+                // Confetti effect
+                for (let i = 0; i < 100; i++) {
+                    createConfetti();
+                }
+            } else {
+                message = 'GAME OVER! COMPUTER WINS!';
+                outcomeDisplay.style.color = 'var(--highlight)';
+            }
+            
+            outcomeDisplay.textContent = message;
+            outcomeDisplay.classList.add('animate__animated', 'animate__tada');
+            
+            // Disable choices
+            choices.forEach(choice => {
+                choice.style.pointerEvents = 'none';
+                choice.style.opacity = '0.5';
+            });
+        }
+        
+        // Reset the game
+        function resetGame() {
+            playerScore = 0;
+            computerScore = 0;
+            gamesPlayed = 0;
+            
+            playerScoreDisplay.textContent = '0';
+            computerScoreDisplay.textContent = '0';
+            
+            playerChoiceDisplay.className = 'fas fa-question text-gray-400 text-7xl';
+            computerChoiceDisplay.className = 'fas fa-question text-gray-400 text-7xl';
+            outcomeDisplay.textContent = 'Choose your weapon';
+            outcomeDisplay.style.color = 'var(--gold)';
+            
+            // Enable choices
+            choices.forEach(choice => {
+                choice.style.pointerEvents = 'auto';
+                choice.style.opacity = '1';
+                choice.classList.remove('active');
+            });
+            
+            trophy.classList.remove('pulse');
+        }
+        
+        // Show trophy case (would show game history in a real implementation)
+        function showTrophyCase() {
+            alert('In a full implementation, this would display your game history and achievements!');
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.innerHTML = '✦';
+            confetti.style.position = 'fixed';
+            confetti.style.color = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            confetti.style.fontSize = `${Math.random() * 10 + 10}px`;
+            confetti.style.left = `${Math.random() * 100}vw`;
+            confetti.style.top = '-20px';
+            confetti.style.zIndex = '1000';
+            confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+            confetti.style.opacity = '0.8';
+            
+            document.body.appendChild(confetti);
+            
+            // Animate confetti falling
+            const animation = confetti.animate(
+                [
+                    { top: '-20px', opacity: 1 },
+                    { top: `${Math.random() * 100 + 100}vh`, opacity: 0 }
+                ],
+                {
+                    duration: Math.random() * 3000 + 2000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.9, 1)'
+                }
+            );
+            
+            // Remove confetti after animation
+            animation.onfinish = () => {
+                confetti.remove();
+            };
+        }
+    </script>
+</body>
+</html>
+
